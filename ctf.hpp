@@ -27,6 +27,7 @@ struct flag_content{
     std::string dump_args();
     int num_of_args();
     int num_of_flags();
+    void find_common_flags();
 };
 
 structured_arg make_arg(bool is_flg, std::string flg, std::string cont) {
@@ -35,17 +36,17 @@ structured_arg make_arg(bool is_flg, std::string flg, std::string cont) {
 
 /// way to access the number of args and flags easily
 // get the number of args as an int
-int flag_content::num_of_args() {
+inline int flag_content::num_of_args() {
     int result = 0;
-    for (structured_arg entry : this->arg_lst) {
+    for (const structured_arg& entry : this->arg_lst) {
         if (!entry.is_flag) {result++;}
     }
     return result;
 }
 // get the number of flags as an int
-int flag_content::num_of_flags() {
+inline int flag_content::num_of_flags() {
     int result = 0;
-    for (structured_arg entry : this->arg_lst) {
+    for (const structured_arg& entry : this->arg_lst) {
         if (entry.is_flag) {result++;}
     }
     return result;
@@ -53,7 +54,7 @@ int flag_content::num_of_flags() {
 
 /// for debugging
 // returns a formatted string ready for printing that contains all the args and flags
-std::string flag_content::dump_args() {
+inline std::string flag_content::dump_args() {
     std::string result_string = "";
     std::vector<structured_arg> vec = this->arg_lst;
     result_string += "Found the following arguments:\n";
@@ -65,12 +66,18 @@ std::string flag_content::dump_args() {
             result_string += "Flag " + vec[i].flag + ": " + vec[i].content + "\n";
         }
     }
+    if (this->help) {
+        result_string += "Found a help-flag\n";
+    }
+    if (this->version) {
+        result_string += "Found a version-flag\n";
+    }
     return result_string;
 }
 
 /// The main process loop for transforming the initial args into a vector of structured arg objects
 // Interprets everything before the first flag as a positional arg. Then processes flags
-void flag_content::process_loop() {
+inline void flag_content::process_loop() {
     // Initial setup
     // this function can end at any time, leaving the struct in its configuration until that point
     if (this->v.size() < 1) {
@@ -119,6 +126,24 @@ void flag_content::process_loop() {
     return;
 }
 
+inline void flag_content::find_common_flags() {
+    if (this->num_of_flags() < 1) {
+        return;
+    }
+    std::vector<structured_arg> vec = this->arg_lst;
+    for (const structured_arg& arg : vec) {
+        if (arg.flag == "-h" || arg.flag == "--help") {
+            this->help = true;
+            continue;
+        }
+        if (arg.flag == "-v" || arg.flag == "--version") {
+            this->version = true;
+            continue;
+        }
+    }
+
+}
+
 // Main entry point for processing cli arguments
 flag_content process_cli_arguments(int length, char *ptrs[]) {
     // transform into a vector of strings
@@ -131,6 +156,7 @@ flag_content process_cli_arguments(int length, char *ptrs[]) {
     flag_content result{arg_vector};
     // main positional arg processing loop
     result.process_loop();
+    result.find_common_flags();
 
     return result;
 }
