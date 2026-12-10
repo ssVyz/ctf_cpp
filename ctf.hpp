@@ -15,6 +15,7 @@ struct structured_arg{
 
 /// This is the IMPORTANT STRUCT!
 // args and flags struct = the main return product
+////////////////////////////////////////////
 struct flag_content{
     std::vector<std::string> v;
     bool no_args = false;
@@ -30,7 +31,9 @@ struct flag_content{
     void find_common_flags();
     bool flag_exists(std::string);
     std::string fetch_flag_content(std::string);
+    int fetch_flag_int(std::string);
 };
+//////////////////////////////////////////////
 
 structured_arg make_arg(bool is_flg, std::string flg, std::string cont) {
     return structured_arg{is_flg, flg, cont};
@@ -133,6 +136,7 @@ inline void flag_content::process_loop() {
     return;
 }
 
+// this fills the help and version fields
 inline void flag_content::find_common_flags() {
     if (this->num_of_flags() < 1) {
         return;
@@ -169,7 +173,7 @@ flag_content process_cli_arguments(int length, char *ptrs[]) {
 }
 
 
-// test if a flag exists
+// test if a flag exists. search for the exact flag name including -
 inline bool flag_content::flag_exists(std::string q) {
     bool exists = false;
     std::vector<structured_arg> vec = this->arg_lst;
@@ -182,9 +186,25 @@ inline bool flag_content::flag_exists(std::string q) {
 }
 
 
-// return the content of a specific flag
+// return the content of a specific flag. search for the exact flag name including -
 inline std::string flag_content::fetch_flag_content(std::string q) {
     if (!this->flag_exists(q)) {
         return "";
     }
+    std::string res;
+    std::vector<structured_arg> vec = this->arg_lst;
+    for (const structured_arg& arg : vec) {
+        if (arg.flag == q) {
+            res = arg.content;
+        }
+    }
+    return res;
+}
+
+// Return a specific flag as integer
+// WILL EXPLODE IF ITS NOT A NUMBER!
+inline int flag_content::fetch_flag_int(std::string q) {
+    std::string s = this->fetch_flag_content(q);
+    int i = std::stoi(s);
+    return i;
 }

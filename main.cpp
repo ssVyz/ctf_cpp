@@ -22,5 +22,13 @@ int main(int argc, char *argv[]) {
     std::cout << "Number of args:\n" << args.num_of_args() << "\n";
     std::cout << "Number of flags:\n" << args.num_of_flags() << "\n";
 
+    if (args.flag_exists("--content")) {
+        std::cout << "Content of content: " << args.fetch_flag_content("--content") << "\n";
+    }
+
+    if (args.flag_exists("--num")) {
+        std::cout << "Content of content: " << args.fetch_flag_int("--num") << "\n";
+    }
+
     return 0;
 }
