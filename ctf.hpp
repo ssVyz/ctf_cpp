@@ -28,6 +28,7 @@ struct flag_content{
     int num_of_args();
     int num_of_flags();
     void find_common_flags();
+    std::string fetch_flag_content();
 };
 
 structured_arg make_arg(bool is_flg, std::string flg, std::string cont) {
@@ -109,7 +110,12 @@ inline void flag_content::process_loop() {
     while (current_idx < initial_length) {
         // collect the flag content and verify it is a flag
         std::string current_flag = this->v[current_idx];
-        if (current_flag[0] != '-') {current_idx++; continue;}
+        if (current_flag[0] != '-') {
+            // if something that is expected to be a flag does not start with a -, the indexi is advanced but the valid field is set to false.
+            current_idx++;
+            this->valid = false;
+            continue;
+        }
         // see if it contains a parameter
         std::string current_content = "";
         if (current_idx + 1 < initial_length) {
@@ -160,3 +166,9 @@ flag_content process_cli_arguments(int length, char *ptrs[]) {
 
     return result;
 }
+
+
+// return the content of a specific flag
+inline std::string flag_content::fetch_flag_content(
+    
+)
