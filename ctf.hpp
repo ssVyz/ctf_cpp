@@ -28,7 +28,8 @@ struct flag_content{
     int num_of_args();
     int num_of_flags();
     void find_common_flags();
-    std::string fetch_flag_content();
+    bool flag_exists(std::string);
+    std::string fetch_flag_content(std::string);
 };
 
 structured_arg make_arg(bool is_flg, std::string flg, std::string cont) {
@@ -168,7 +169,22 @@ flag_content process_cli_arguments(int length, char *ptrs[]) {
 }
 
 
+// test if a flag exists
+inline bool flag_content::flag_exists(std::string q) {
+    bool exists = false;
+    std::vector<structured_arg> vec = this->arg_lst;
+    for (const structured_arg& arg : vec) {
+        if (arg.flag == q) {
+            exists = true;
+        }
+    }
+    return exists;
+}
+
+
 // return the content of a specific flag
-inline std::string flag_content::fetch_flag_content(
-    
-)
+inline std::string flag_content::fetch_flag_content(std::string q) {
+    if (!this->flag_exists(q)) {
+        return "";
+    }
+}
