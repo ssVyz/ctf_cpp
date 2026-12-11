@@ -5,6 +5,8 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <optional>
+#include <filesystem>
 
 
 struct structured_arg{
@@ -30,8 +32,10 @@ struct flag_content{
     int num_of_flags();
     void find_common_flags();
     bool flag_exists(std::string);
-    std::string fetch_flag_content(std::string);
+    std::optional<std::string> fetch_flag_content(std::string);
     int fetch_flag_int(std::string);
+    std::optional<std::filesystem::path> fetch_flag_path(std::string);
+    std::optional<std::string> flag_content::fetch_arg_path(int);
 };
 //////////////////////////////////////////////
 
@@ -187,11 +191,13 @@ inline bool flag_content::flag_exists(std::string q) {
 
 
 // return the content of a specific flag. search for the exact flag name including -
-inline std::string flag_content::fetch_flag_content(std::string q) {
+// returns an optional, needs to be checked and accessed via .value()
+inline std::optional<std::string> flag_content::fetch_flag_content(std::string q) {
+    std::optional<std::string> res;
     if (!this->flag_exists(q)) {
-        return "";
+        res = std::nullopt;
+        return res;
     }
-    std::string res;
     std::vector<structured_arg> vec = this->arg_lst;
     for (const structured_arg& arg : vec) {
         if (arg.flag == q) {
@@ -204,7 +210,41 @@ inline std::string flag_content::fetch_flag_content(std::string q) {
 // Return a specific flag as integer
 // WILL EXPLODE IF ITS NOT A NUMBER!
 inline int flag_content::fetch_flag_int(std::string q) {
-    std::string s = this->fetch_flag_content(q);
-    int i = std::stoi(s);
+    auto s = this->fetch_flag_content(q);
+    int i = std::stoi(s.value());
     return i;
+}
+
+// return a filesystem::path from a flag
+// will return an optional. check and access via .value()
+inline std::optional<std::filesystem::path> flag_content::fetch_flag_path(std::string q) {
+    std::optional<std::filesystem::path> res;
+    auto s = this->fetch_flag_content(q);
+    if (!s.has_value()) {
+        res = std::nullopt;
+        return res;
+    }
+    if (!std::filesystem::exists(s.value())) {
+        res = std::nullopt;
+        return res;
+    }
+    res = std::filesystem::path(s.value());
+    return res;
+}
+
+// fetch arg of a specific number
+// returns an optional, check and access via .value()
+inline std::optional<std::string> flag_content::fetch_arg_path(int idx) {
+    std::optional<std::string> res;
+    if (this->num_of_args() < idx) {
+        res = std::nullopt;
+        return res;
+    }
+    std::string arg = this->arg_lst[idx];
+    if (!std::filesystem::exists(arg)) {
+        res = std::nullopt;
+        return res;
+    }
+    res = std::filesystem::path(arg);
+    return res;
 }

@@ -23,11 +23,15 @@ int main(int argc, char *argv[]) {
     std::cout << "Number of flags:\n" << args.num_of_flags() << "\n";
 
     if (args.flag_exists("--content")) {
-        std::cout << "Content of content: " << args.fetch_flag_content("--content") << "\n";
+        std::cout << "Content of content: " << args.fetch_flag_content("--content").value() << "\n";
     }
 
     if (args.flag_exists("--num")) {
-        std::cout << "Content of content: " << args.fetch_flag_int("--num") << "\n";
+        std::cout << "Content of int: " << args.fetch_flag_int("--num") << "\n";
+    }
+
+    if (args.flag_exists("--path")) {
+        std::cout << "Content of path: " << args.fetch_flag_path("--path").value() << "\n";
     }
 
     return 0;
